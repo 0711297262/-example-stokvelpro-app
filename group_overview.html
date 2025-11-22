@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Group Overview — StokvelPRO</title>
+
+  <style>
+    :root{
+      --primary:#1a365d;
+      --accent:#2b6cb0;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --glass: rgba(15,23,42,0.03);
+      --radius:14px;
+    }
+
+    html,body{height:100%;margin:0;font-family:Inter, Arial, "Helvetica Neue", system-ui;}
+    body{background:#f6f9fc;color:#0b1724;-webkit-font-smoothing:antialiased;}
+    header{
+      background: linear-gradient(90deg,var(--primary),var(--accent));
+      color:white;
+      padding:18px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{width:56px;height:56px;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(10,20,40,0.12)}
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .top-meta {display:flex;flex-direction:column;}
+    .top-meta h1{margin:0;font-size:18px}
+    .top-meta small{opacity:0.9}
+
+    .wrap{max-width:1000px;margin:18px auto;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+    .panel{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 8px 24px rgba(10,20,30,0.06);border:1px solid rgba(10,20,30,0.03)}
+    .section-title{font-weight:700;margin-bottom:8px}
+    .muted{color:var(--muted)}
+
+    /* left column */
+    .group-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .group-badge{display:flex;align-items:center;gap:12px}
+    .group-avatar{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:22px}
+
+    .members {display:flex;flex-direction:column;gap:8px}
+    .member-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;border:1px solid rgba(10,20,30,0.04)}
+
+    .small-input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef8}
+
+    /* right column */
+    .right .card + .card{margin-top:12px}
+    .btn{padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--primary));color:white}
+    .btn-ghost{background:transparent;border:1px solid rgba(13,32,63,0.06);color:var(--primary)}
+    .btn-danger{background:#ef4444;color:white}
+
+    /* group picker if no gid */
+    .group-pick-list{display:flex;flex-direction:column;gap:10px}
+
+    @media (max-width:980px){
+      .wrap{grid-template-columns:1fr;padding:12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" title="StokvelPRO logo">
+      <!-- local image path (project asset) -->
+      <img src="/mnt/data/final image copy.png" alt="logo">
+    </div>
+    <div class="top-meta">
+      <h1 id="headerGroupName">Group Overview</h1>
+      <small id="headerGroupCode" class="muted">—</small>
+    </div>
+
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <button class="btn btn-ghost" onclick="goBack()">Back</button>
+      <button class="btn btn-ghost" id="btnProfile">Profile</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- LEFT: main content -->
+    <main>
+      <div id="mainPanel" class="panel">
+        <!-- if no gid: show group picker -->
+        <div id="noGroup" style="display:none">
+          <div class="section-title">Pick a group</div>
+          <div class="muted" style="margin-bottom:12px">Select a group to view details, or return to dashboard.</div>
+          <div id="groupPicker" class="group-pick-list"></div>
+        </div>
+
+        <!-- if gid exists: show group details -->
+        <div id="hasGroup" style="display:none">
+          <div class="group-head">
+            <div class="group-badge">
+              <div id="avatar" class="group-avatar">G</div>
+              <div>
+                <div id="groupName" style="font-size:18px;font-weight:800">Loading...</div>
+                <div id="groupMeta" class="muted" style="font-size:13px">—</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="muted">Balance</div>
+              <div style="font-weight:800;font-size:18px">R <span id="groupBalance">0</span></div>
+              <div style="height:6px"></div>
+              <div class="muted" id="groupMeeting">Next meeting: —</div>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <!-- actions -->
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <button class="btn btn-primary" id="openChatBtn" onclick="openChat()">Open Chat</button>
+            <button class="btn btn-ghost" id="viewPaymentsBtn" onclick="openPayments()">Transactions</button>
+            <button class="btn btn-ghost" id="manageBtn" onclick="openManage()" style="display:none">Manage</button>
+          </div>
+
+          <!-- members list -->
+          <div class="section-title">Members</div>
+          <div id="membersList" class="members" style="margin-bottom:12px">
+            <!-- members appended here -->
+          </div>
+
+          <!-- contributions -->
+          <div class="section-title">Recent contributions</div>
+          <div id="contribList" style="margin-top:8px">
+            <!-- contributions appended here -->
+          </div>
+
+          <div style="height:12px"></div>
+
+          <!-- meetings -->
+          <div class="section-title">Meetings</div>
+          <div id="meetingsList" style="margin-top:8px">
+            <!-- meetings -->
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT: sidebar -->
+    <aside class="right">
+      <div class="panel card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="section-title">Group Info</div>
+            <div class="muted" id="infoCode">Code: —</div>
+            <div class="muted" id="infoCreated">Created: —</div>
+          </div>
+        </div>
+
+        <div style="height:10px"></div>
+
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" id="btnInvite" onclick="openInvite()">Invite</button>
+          <button class="btn btn-ghost" id="btnLeave" onclick="leaveGroup()">Leave</button>
+        </div>
+      </div>
+
+      <!-- admin tools -->
+      <div id="adminPanel" class="panel card" style="display:none">
+        <div class="section-title">Admin Tools</div>
+        <div style="margin-bottom:10px">
+          <label class="muted">Set next meeting</label>
+          <input id="setMeetingInput" type="datetime-local" class="small-input" />
+          <button class="btn btn-primary" style="margin-top:10px" onclick="setMeeting()">Save meeting</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="muted">Set monthly contribution (R)</label>
+          <input id="setContributionInput" type="number" class="small-input" />
+          <button class="btn btn-primary" style="margin-top:10px" onclick="setContribution()">Save</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <button class="btn btn-danger" onclick="deleteGroup()">Delete Group</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openContributionModal()">Record Contribution</button>
+      <button class="btn btn-ghost" onclick="sendMonthlyReminders()">Send Reminders</button>
+
+
+
+      <!-- invite modal (simple) -->
+      <div id="inviteModal" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:4000">
+        <div style="position:absolute;inset:0;background:rgba(2,6,23,0.4)"></div>
+        <div style="position:relative;z-index:4001;background:white;padding:16px;border-radius:12px;width:90%;max-width:420px">
+          <h3 style="margin:0 0 8px 0">Invite member</h3>
+          <div class="muted" style="margin-bottom:8px">Send an SMS invite (we store an invite doc)</div>
+          <input id="invitePhone" placeholder="+27 82 000 0000" class="small-input" />
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-primary" onclick="sendInvite()">Send Invite</button>
+            <button class="btn btn-ghost" onclick="closeInvite()">Cancel</button>
+          </div>
+          <!-- RECORD CONTRIBUTION MODAL -->
+<div id="recordContributionModal" 
+     style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:2000">
+  
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px)" 
+       onclick="closeContributionModal()"></div>
+
+  <div style="
+    position:relative;z-index:2001;width:92%;max-width:420px;
+    background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px;padding:20px;
+    backdrop-filter:blur(14px);color:white">
+    
+    <h3 style="margin-top:0">Record Contribution</h3>
+
+    <label>Member</label>
+    <select id="contMember" 
+            style="width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:white">
+    </select>
+
+    <label style="margin-top:14px">Amount (R)</label>
+    <input id="contAmount" type="number" placeholder="Enter amount"
+           style="width:100%;padding:12px;border-radius:10px;margin-top:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:white"/>
+
+    <label style="margin-top:14px">Payment Method</label>
+    <select id="contMethod"
+            style="width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:white">
+      <option value="cash">Cash</option>
+      <option value="bank">Bank Transfer</option>
+      <option value="other">Other</option>
+    </select>
+
+    <label style="margin-top:14px">Note (optional)</label>
+    <input id="contNote" placeholder="e.g. December contribution"
+           style="width:100%;padding:12px;border-radius:10px;margin-top:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:white"/>
+
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button onclick="closeContributionModal()"
+              style="flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:white">
+        Cancel
+      </button>
+      <button onclick="submitContribution()"
+              style="flex:1;padding:12px;border-radius:10px;background:linear-gradient(90deg,#2b6cb0,#1a365d);color:white;font-weight:700">
+        Save
+      </button>
+    </div>
+  </div>
+
+</div>
+
+        </div>
+      </div>
+
+    </aside>
+  </div>
+  <button class="btn btn-ghost" onclick="openPayoutModal()">Record Payout</button>
+<!-- PAYOUT MODAL -->
+<div id="recordPayoutModal" 
+     style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:2000">
+
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px)"
+       onclick="closePayoutModal()"></div>
+
+  <div style="
+    position:relative;z-index:2001;width:92%;max-width:420px;
+    background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px;padding:20px;
+    backdrop-filter:blur(14px);color:white">
+
+    <h3 style="margin-top:0">Record Payout</h3>
+
+    <label>Recipient</label>
+    <select id="payoutMember"
+            style="width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:white">
+    </select>
+
+    <label style="margin-top:14px">Amount (R)</label>
+    <input id="payoutAmount" type="number" placeholder="Enter amount"
+           style="width:100%;padding:12px;border-radius:10px;margin-top:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:white"/>
+
+    <label style="margin-top:14px">Payment Method</label>
+    <select id="payoutMethod"
+            style="width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:white">
+      <option value="cash">Cash</option>
+      <option value="bank">Bank Transfer</option>
+      <option value="other">Other</option>
+    </select>
+
+    <label style="margin-top:14px">Note (optional)</label>
+    <input id="payoutNote" placeholder="e.g. Monthly beneficiary"
+           style="width:100%;padding:12px;border-radius:10px;margin-top:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:white"/>
+
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button onclick="closePayoutModal()"
+              style="flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:white">
+        Cancel
+      </button>
+      <button onclick="submitPayout()"
+              style="flex:1;padding:12px;border-radius:10px;background:linear-gradient(90deg,#ef4444,#b91c1c);color:white;font-weight:700">
+        Save
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MONTHLY CONTRIBUTIONS STATUS (with progress bars & expandable txns) -->
+<section id="monthlyContribSection" class="panel" style="margin-top:14px;">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <h3 style="margin:0">Monthly contributions</h3>
+      <div id="monthlySubtitle" class="muted">Loading this month's status…</div>
+    </div>
+
+    <!-- Admin control to set monthly target -->
+    <div id="monthlyAdminControls" style="display:none;align-items:center;gap:8px">
+      <input id="monthlyTargetInput" type="number" min="0" placeholder="Monthly target (R)"
+             style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);width:140px;background:transparent;color:var(--muted)">
+      <button class="btn btn-primary" onclick="saveMonthlyTarget()">Save</button>
+    </div>
+  </div>
+
+  <div style="height:12px"></div>
+
+  <div id="monthlyList" style="display:grid;gap:8px">
+    <!-- Member rows are injected here -->
+  </div>
+
+  <div style="height:6px"></div>
+  <div class="small muted">This view compares total contributions for the current calendar month to the group's monthly target. Click a row to expand the transactions counted.</div>
+</section>
+
+  <script type="module">
+    // --------------------
+    // Firebase modular imports
+    // --------------------
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      onSnapshot,
+      query,
+      where,
+      addDoc,
+      updateDoc,
+      getDocs,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+    // Firebase config — same as your other pages
+    const firebaseConfig = {
+      apiKey: "AIzaSyAUIOcaIXcVRPBCG_95-TttwYD32yoJSG8",
+      authDomain: "stokvelpro.firebaseapp.com",
+      projectId: "stokvelpro",
+      storageBucket: "stokvelpro.firebasestorage.app",
+      messagingSenderId: "655524343942",
+      appId: "1:655524343942:web:03d5ca1374a794e3ee6107",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Helpers & elements
+    const url = new URL(window.location.href);
+    const gid = url.searchParams.get('gid'); // if present we open it directly
+    const groupPickerEl = document.getElementById('groupPicker');
+    const noGroupEl = document.getElementById('noGroup');
+    const hasGroupEl = document.getElementById('hasGroup');
+    const headerGroupNameEl = document.getElementById('headerGroupName');
+    const headerGroupCodeEl = document.getElementById('headerGroupCode');
+    const groupNameEl = document.getElementById('groupName');
+    const groupMetaEl = document.getElementById('groupMeta');
+    const avatarEl = document.getElementById('avatar');
+    const groupBalanceEl = document.getElementById('groupBalance');
+    const groupMeetingEl = document.getElementById('groupMeeting');
+    const membersListEl = document.getElementById('membersList');
+    const contribListEl = document.getElementById('contribList');
+    const meetingsListEl = document.getElementById('meetingsList');
+    const infoCodeEl = document.getElementById('infoCode');
+    const infoCreatedEl = document.getElementById('infoCreated');
+    const adminPanelEl = document.getElementById('adminPanel');
+    const manageBtn = document.getElementById('manageBtn');
+
+    let currentUser = null;
+    let currentGroupId = gid || null;
+    let groupUnsub = null;
+    let membersUnsub = null;
+    let contribUnsub = null;
+    let meetingsUnsub = null;
+
+    // Auth state
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return window.location.href = 'index.html';
+      currentUser = user;
+
+      if (!currentGroupId) {
+        // show group picker (list groups user belongs to)
+        noGroupEl.style.display = 'block';
+        hasGroupEl.style.display = 'none';
+        await populateGroupPicker(user.uid);
+      } else {
+        noGroupEl.style.display = 'none';
+        hasGroupEl.style.display = 'block';
+        await openGroup(currentGroupId);
+      }
+    });
+
+    // Populate picker: find groups where membersUIDs array contains uid
+    async function populateGroupPicker(uid) {
+      groupPickerEl.innerHTML = 'Loading…';
+      try {
+        const q = query(collection(db, 'groups'), where('membersUIDs','array-contains', uid));
+        const snap = await getDocs(q);
+        groupPickerEl.innerHTML = '';
+
+        if (snap.empty) {
+          groupPickerEl.innerHTML = '<div class="muted">You are not a member of any groups yet.</div>';
+          return;
+        }
+
+        snap.forEach(docSnap => {
+          const g = docSnap.data();
+          const el = document.createElement('div');
+          el.className = 'panel';
+          el.style.display = 'flex';
+          el.style.justifyContent = 'space-between';
+          el.style.alignItems = 'center';
+          el.innerHTML = `
+            <div>
+              <div style="font-weight:800">${g.groupName}</div>
+              <div class="muted">Members: ${g.membersCount || (g.members ? g.members.length : 0)}</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="openGroupFromPicker('${docSnap.id}')">Open</button>
+            </div>
+          `;
+          groupPickerEl.appendChild(el);
+        });
+
+      } catch (err) {
+        console.error('populateGroupPicker', err);
+        groupPickerEl.innerHTML = '<div class="muted" style="color:#f87171">Failed to load groups</div>';
+      }
+    }
+
+    // Called by picker button
+    window.openGroupFromPicker = function(id){
+      // reload page with gid
+      window.location.href = window.location.pathname + '?gid=' + id;
+    };
+
+    // Open group by id — sets up realtime listeners
+    async function openGroup(gidParam) {
+      // cleanup any old listeners
+      if (groupUnsub) groupUnsub();
+      if (membersUnsub) membersUnsub();
+      if (contribUnsub) contribUnsub();
+      if (meetingsUnsub) meetingsUnsub();
+
+      currentGroupId = gidParam;
+
+      try {
+        const gRef = doc(db, 'groups', gidParam);
+        const gSnap = await getDoc(gRef);
+        if (!gSnap.exists()) {
+          alert('Group not found');
+          return;
+        }
+        const g = gSnap.data();
+
+        // header
+        headerGroupNameEl.textContent = g.groupName || 'Group';
+        headerGroupCodeEl.textContent = 'Code: ' + (g.groupCode || '—');
+        groupNameEl.textContent = g.groupName || '—';
+        avatarEl.textContent = (g.groupName && g.groupName[0]) || 'G';
+        groupBalanceEl.textContent = g.groupBalance || 0;
+        infoCodeEl.textContent = 'Code: ' + (g.groupCode || '—');
+        infoCreatedEl.textContent = 'Created: ' + (g.createdAt ? new Date(g.createdAt.seconds*1000).toLocaleDateString() : '—');
+        groupMeetingEl.textContent = g.nextPayoutDate ? ('Next meeting: ' + new Date(g.nextPayoutDate.seconds*1000).toLocaleDateString()) : 'Next meeting: —';
+
+        // show manage button if current user is admin
+        const memberDocRef = doc(db, 'groups', gidParam, 'members', currentUser.uid);
+        const memberSnap = await getDoc(memberDocRef);
+        const isAdmin = memberSnap.exists() && ['admin','chair'].includes(memberSnap.data().role);
+        if (isAdmin) {
+          adminPanelEl.style.display = 'block';
+          manageBtn.style.display = 'inline-block';
+        } else {
+          adminPanelEl.style.display = 'none';
+          manageBtn.style.display = 'none';
+        }
+
+        // realtime members list
+        const membersRef = collection(db, 'groups', gidParam, 'members');
+        membersUnsub = onSnapshot(membersRef, (snap) => {
+          membersListEl.innerHTML = '';
+          snap.forEach(mDoc => {
+            const md = mDoc.data();
+            const row = document.createElement('div');
+            row.className = 'member-row';
+            row.innerHTML = `
+              <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;color:white;font-weight:800">${(md.name||md.phone||'M')[0]}</div>
+              <div style="flex:1">
+                <div style="font-weight:700">${md.name || md.phone || 'Member'}</div>
+                <div class="muted" style="font-size:13px">${md.role || 'member'} • Joined: ${md.joinedAt ? new Date(md.joinedAt.seconds*1000).toLocaleDateString() : '—'}</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost" onclick="viewProfile('${mDoc.id}')">View</button>
+              </div>
+            `;
+            membersListEl.appendChild(row);
+          });
+        });
+
+        // recent contributions
+        const contribRef = collection(db, 'groups', gidParam, 'transactions');
+        contribUnsub = onSnapshot(contribRef, (snap) => {
+          contribListEl.innerHTML = '';
+          let i = 0;
+          snap.forEach(tDoc => {
+            if (i++ > 10) return;
+            const tr = tDoc.data();
+            const d = document.createElement('div');
+            d.style.display='flex'; d.style.justifyContent='space-between'; d.style.padding='8px 0'; d.style.borderBottom='1px solid rgba(10,20,30,0.04)';
+            d.innerHTML = `<div style="font-weight:700">${tr.type || 'contribution'} — ${tr.memberName || tr.memberId || 'Member'}</div><div>R ${tr.amount || 0}</div>`;
+            contribListEl.appendChild(d);
+          });
+          if (contribListEl.innerHTML === '') contribListEl.innerHTML = '<div class="muted">No contributions yet.</div>';
+        });
+
+        // meetings
+        const meetingsRef = collection(db, 'groups', gidParam, 'meetings');
+        meetingsUnsub = onSnapshot(meetingsRef, (snap) => {
+          meetingsListEl.innerHTML = '';
+          if (snap.empty) meetingsListEl.innerHTML = '<div class="muted">No meetings scheduled.</div>';
+          snap.forEach(mDoc => {
+            const m = mDoc.data();
+            const el = document.createElement('div');
+            el.style.padding='8px 0'; el.style.borderBottom='1px solid rgba(10,20,30,0.04)';
+            el.innerHTML = `<div style="font-weight:700">${m.title || 'Meeting'}</div><div class="muted">${m.date ? new Date(m.date.seconds*1000).toLocaleString() : '—'}</div>`;
+            meetingsListEl.appendChild(el);
+          });
+        });
+
+        // show the hasGroup area
+        noGroupEl.style.display = 'none';
+        hasGroupEl.style.display = 'block';
+
+      } catch (err) {
+        console.error('openGroup', err);
+        alert('Failed to open group.');
+      }
+    }
+
+    // open chat
+    window.openChat = function(){
+      if(!currentGroupId) return alert('No group selected');
+      window.location.href = 'chat.html?gid=' + currentGroupId;
+    }
+
+    // open payments
+    window.openPayments = function(){
+      if(!currentGroupId) return alert('No group selected');
+      window.location.href = 'transactions.html?gid=' + currentGroupId;
+    }
+
+    // manage (admin)
+    window.openManage = function(){
+      if(!currentGroupId) return alert('No group selected');
+      window.location.href = 'group_admin.html?gid=' + currentGroupId;
+    }
+
+    // view full profile (opens profile.html?uid=...)
+    window.viewProfile = function(uid){
+      window.location.href = 'profile.html?uid=' + uid;
+    }
+
+    // invite modal
+    window.openInvite = function(){ document.getElementById('inviteModal').style.display='flex'; }
+    window.closeInvite = function(){ document.getElementById('inviteModal').style.display='none'; }
+
+    // send invite (creates an invite document — admin only)
+    window.sendInvite = async function(){
+      const phone = document.getElementById('invitePhone').value.trim();
+      if(!phone) return alert('Enter phone number');
+      if(!currentGroupId) return alert('No group selected');
+
+      try{
+        // create invite doc
+        await addDoc(collection(db, 'invites'), {
+          groupId: currentGroupId,
+          phone,
+          createdBy: currentUser.uid,
+          createdAt: serverTimestamp(),
+          used: false
+        });
+
+        alert('Invite recorded. Send the code via SMS externally (or integrate SMS next).');
+        document.getElementById('invitePhone').value = '';
+        closeInvite();
+      }catch(err){
+        console.error('sendInvite', err);
+        alert('Failed to send invite');
+      }
+    }
+
+    // leave group (soft remove) — sets removed flag in members subdoc and removes user from membersUIDs
+    window.leaveGroup = async function(){
+      if(!currentGroupId) return alert('No group selected');
+      if(!confirm('Leave this group?')) return;
+
+      try{
+        const memberRef = doc(db, 'groups', currentGroupId, 'members', currentUser.uid);
+        await updateDoc(memberRef, { removed: true, leftAt: serverTimestamp() });
+
+        // remove from membersUIDs array (we'll re-write membersUIDs by reading current array and filtering)
+        const gRef = doc(db, 'groups', currentGroupId);
+        const gSnap = await getDoc(gRef);
+        if(gSnap.exists()){
+          const g = gSnap.data();
+          const uids = (g.membersUIDs || []).filter(u => u !== currentUser.uid);
+          await updateDoc(gRef, { membersUIDs: uids, membersCount: Math.max((g.membersCount||1)-1,0) });
+        }
+
+        alert('You left the group.');
+        window.location.href = 'dashboard.html';
+      }catch(err){
+        console.error('leaveGroup', err);
+        alert('Failed to leave group');
+      }
+    }
+
+    // admin: set next meeting
+    window.setMeeting = async function(){
+      if(!currentGroupId) return alert('No group selected');
+      const dt = document.getElementById('setMeetingInput').value;
+      if(!dt) return alert('Select a date/time');
+      try{
+        await updateDoc(doc(db, 'groups', currentGroupId), { nextPayoutDate: serverTimestamp() }); // placeholder
+        // also add to meetings subcollection
+        await addDoc(collection(db, 'groups', currentGroupId, 'meetings'), {
+          title: 'Scheduled meeting',
+          date: new Date(dt).toISOString(),
+          createdAt: serverTimestamp()
+        });
+        alert('Meeting saved');
+      }catch(err){
+        console.error('setMeeting', err);
+        alert('Failed to save meeting');
+      }
+    }
+
+    // admin: set contribution amount
+    window.setContribution = async function(){
+      if(!currentGroupId) return alert('No group selected');
+      const val = document.getElementById('setContributionInput').value;
+      if(!val) return alert('Enter amount');
+      try{
+        await updateDoc(doc(db, 'groups', currentGroupId), { contributionAmount: Number(val) });
+        alert('Contribution updated');
+      }catch(err){
+        console.error('setContribution', err);
+        alert('Failed to update');
+      }
+    }
+
+    // admin: delete group (destructive)
+    window.deleteGroup = async function(){
+      if(!currentGroupId) return alert('No group selected');
+      if(!confirm('Delete this group? This cannot be undone.')) return;
+      try{
+        // simple approach: set status to archived
+        await updateDoc(doc(db, 'groups', currentGroupId), { status: 'archived' });
+        alert('Group archived (soft deleted).');
+        window.location.href = 'dashboard.html';
+      }catch(err){
+        console.error('deleteGroup', err);
+        alert('Failed to archive group');
+      }
+    }
+
+    // helper: go back
+    window.goBack = function(){ window.location.href = 'dashboard.html'; }
+    // ---------------------------
+// CONTRIBUTION MODAL HANDLERS
+// ---------------------------
+window.openContributionModal = async function () {
+  const user = auth.currentUser;
+  if (!user) return alert("Not logged in");
+
+  document.getElementById("recordContributionModal").style.display = "flex";
+
+  // populate members
+  const sel = document.getElementById("contMember");
+  sel.innerHTML = "";
+
+  const membersSnap = await getDocs(collection(db, `groups/${gid}/members`));
+  membersSnap.forEach(docSnap => {
+    const m = docSnap.data();
+    const opt = document.createElement("option");
+    opt.value = m.uid;
+    opt.textContent = m.name || m.phone || m.uid;
+    sel.appendChild(opt);
+  });
+};
+
+window.closeContributionModal = function () {
+  document.getElementById("recordContributionModal").style.display = "none";
+};
+
+// ---------------------------
+// SUBMIT CONTRIBUTION
+// ---------------------------
+window.submitContribution = async function () {
+  const uid = document.getElementById("contMember").value;
+  const amount = Number(document.getElementById("contAmount").value);
+  const method = document.getElementById("contMethod").value;
+  const note = document.getElementById("contNote").value;
+
+  if (!amount || amount <= 0) return alert("Enter valid amount");
+
+  try {
+    // Create transaction
+    await addDoc(collection(db, `groups/${gid}/transactions`), {
+      uid,
+      amount,
+      type: "contribution",
+      method,
+      note,
+      timestamp: serverTimestamp()
+    });
+
+    // Update balance
+    await updateDoc(doc(db, "groups", gid), {
+      groupBalance: increment(amount)
+    });
+
+    closeContributionModal();
+    alert("Contribution recorded!");
+
+    // Refresh page
+    loadTransactions();
+    loadGroupHeader();
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to save contribution");
+  }
+};
+// ---------------------------
+// PAYOUT MODAL HANDLERS
+// ---------------------------
+window.openPayoutModal = async function () {
+  document.getElementById("recordPayoutModal").style.display = "flex";
+
+  const sel = document.getElementById("payoutMember");
+  sel.innerHTML = "";
+
+  const membersSnap = await getDocs(collection(db, `groups/${gid}/members`));
+  membersSnap.forEach(docSnap => {
+    const m = docSnap.data();
+    const opt = document.createElement("option");
+    opt.value = m.uid;
+    opt.textContent = m.name || m.phone || m.uid;
+    sel.appendChild(opt);
+  });
+};
+
+window.closePayoutModal = function () {
+  document.getElementById("recordPayoutModal").style.display = "none";
+};
+
+
+// ---------------------------
+// SUBMIT PAYOUT
+// ---------------------------
+window.submitPayout = async function () {
+  const uid = document.getElementById("payoutMember").value;
+  const amount = Number(document.getElementById("payoutAmount").value);
+  const method = document.getElementById("payoutMethod").value;
+  const note = document.getElementById("payoutNote").value;
+
+  if (!amount || amount <= 0) return alert("Enter valid amount");
+
+  try {
+    // Create transaction (negative effect)
+    await addDoc(collection(db, `groups/${gid}/transactions`), {
+      uid,
+      amount: amount * -1,
+      type: "payout",
+      method,
+      note,
+      timestamp: serverTimestamp()
+    });
+
+    // Deduct from balance
+    await updateDoc(doc(db, "groups", gid), {
+      groupBalance: increment(-amount)
+    });
+
+    closePayoutModal();
+    alert("Payout recorded!");
+
+    loadTransactions();
+    loadGroupHeader();
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to save payout");
+  }
+};
+
+// ========== MONTHLY CONTRIBUTION TRACKING (with progress bars + expandable txns) ==========
+import { collection, query, where, getDocs, Timestamp, orderBy } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+let currentMonthlyTarget = 0;
+const memberTxnCache = {}; // uid -> [txns] cached for quick expand toggle
+
+async function initMonthlyContributions() {
+  document.getElementById('monthlySubtitle').textContent = "Loading this month's status…";
+  document.getElementById('monthlyList').innerHTML = '';
+
+  try {
+    // read group's monthlyTarget
+    const groupRef = doc(db, 'groups', gid);
+    const gSnap = await getDoc(groupRef);
+    const g = gSnap.exists() ? gSnap.data() : {};
+    currentMonthlyTarget = Number(g.monthlyTarget || 0);
+
+    // admin control visibility
+    if (isAdmin) {
+      document.getElementById('monthlyAdminControls').style.display = 'flex';
+      document.getElementById('monthlyTargetInput').value = currentMonthlyTarget || '';
+    } else {
+      document.getElementById('monthlyAdminControls').style.display = 'none';
+    }
+
+    // compute month range
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+    const startTs = Timestamp.fromDate(start);
+    const endTs = Timestamp.fromDate(end);
+
+    // query contributions for the month
+    const txnsRef = collection(db, 'groups', gid, 'transactions');
+    const q = query(txnsRef, where('timestamp', '>=', startTs), where('timestamp', '<', endTs), orderBy('timestamp','desc'));
+    const snap = await getDocs(q);
+
+    // compute totals & collect per-member txns
+    const totals = {}; // uid -> sum
+    const txnsByUid = {}; // uid -> [txns]
+    snap.forEach(docSnap => {
+      const t = docSnap.data();
+      // only consider contributions (t.type may be undefined for older txns)
+      if (t.type === 'payout') return;
+      const uid = t.uid || 'unknown';
+      const amount = Number(t.amount || 0);
+      totals[uid] = (totals[uid] || 0) + amount;
+      txnsByUid[uid] = txnsByUid[uid] || [];
+      txnsByUid[uid].push({ id: docSnap.id, ...t });
+    });
+
+    // cache txns for expand functionality
+    Object.assign(memberTxnCache, txnsByUid);
+
+    renderMonthlyRows(totals, currentMonthlyTarget);
+
+    const monthName = start.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+    document.getElementById('monthlySubtitle').textContent = `Status for ${monthName} — target: R ${formatCurrency(currentMonthlyTarget)}`;
+
+  } catch (err) {
+    console.error('initMonthlyContributions', err);
+    document.getElementById('monthlySubtitle').textContent = 'Failed to load monthly status';
+  }
+}
+
+function renderMonthlyRows(totals, target) {
+  const list = document.getElementById('monthlyList');
+  list.innerHTML = '';
+
+  const uids = Object.keys(membersMap || {});
+  if (uids.length === 0) {
+    list.innerHTML = '<div class="muted">No members found.</div>';
+    return;
+  }
+
+  uids.forEach(uid => {
+    const m = membersMap[uid] || { name: uid };
+    const paid = Number(totals[uid] || 0);
+    let status = 'NOT PAID', color = '#ef4444'; // red
+    if (target === 0) { status = 'NO TARGET'; color = '#6b7280'; }
+    else if (paid >= target) { status = 'PAID'; color = '#16a34a'; }
+    else if (paid > 0 && paid < target) { status = 'PARTIAL'; color = '#f59e0b'; }
+
+    const percent = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+
+    // container
+    const wrap = document.createElement('div');
+    wrap.style.borderRadius = '10px';
+    wrap.style.overflow = 'hidden';
+    wrap.style.border = '1px solid rgba(255,255,255,0.03)';
+    wrap.style.background = 'rgba(255,255,255,0.01)';
+
+    // header row clickable
+    const row = document.createElement('div');
+    row.style.display = 'flex';
+    row.style.justifyContent = 'space-between';
+    row.style.alignItems = 'center';
+    row.style.padding = '12px';
+    row.style.cursor = 'pointer';
+    row.setAttribute('role','button');
+    row.setAttribute('aria-expanded','false');
+
+    // left
+    const left = document.createElement('div');
+    left.style.display = 'flex';
+    left.style.gap = '12px';
+    left.style.alignItems = 'center';
+    left.innerHTML = `
+      <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;font-weight:800;color:white">
+        ${((m.name||m.phone||uid)[0]||'M').toUpperCase()}
+      </div>
+      <div>
+        <div style="font-weight:800">${escapeHtml(m.name||m.phone||uid)}</div>
+        <div class="small muted">UID: ${uid}</div>
+      </div>
+    `;
+
+    // right: amount + status + chevron
+    const right = document.createElement('div');
+    right.style.textAlign = 'right';
+    right.innerHTML = `
+      <div style="font-weight:800">R ${formatCurrency(paid)}</div>
+      <div style="color:${color};font-weight:700">${status} • ${percent}%</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">
+        <div style="height:8px;border-radius:6px;background:rgba(255,255,255,0.03);overflow:hidden">
+          <div style="height:8px;width:${percent}%;background:${color};border-radius:6px"></div>
+        </div>
+      </div>
+    `;
+
+    row.appendChild(left);
+    row.appendChild(right);
+
+    // details panel (hidden by default)
+    const details = document.createElement('div');
+    details.style.display = 'none';
+    details.style.padding = '10px 12px';
+    details.style.borderTop = '1px solid rgba(255,255,255,0.02)';
+    details.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.00), rgba(255,255,255,0.01))';
+    // placeholder content
+    const txnsForUid = memberTxnCache[uid] || [];
+    if (txnsForUid.length === 0) {
+      details.innerHTML = `<div class="muted">No contributions recorded this month for this member.</div>`;
+    } else {
+      const listEl = document.createElement('div');
+      listEl.style.display = 'flex';
+      listEl.style.flexDirection = 'column';
+      listEl.style.gap = '8px';
+      txnsForUid.forEach(t => {
+        const d = new Date((t.timestamp && t.timestamp.seconds) ? t.timestamp.seconds * 1000 : Date.now());
+        const item = document.createElement('div');
+        item.style.display = 'flex';
+        item.style.justifyContent = 'space-between';
+        item.style.alignItems = 'center';
+        item.style.padding = '8px';
+        item.style.borderRadius = '8px';
+        item.style.background = 'rgba(255,255,255,0.02)';
+        item.innerHTML = `<div style="font-weight:700">${t.memberName || (membersMap[uid]?.name) || uid}</div>
+                          <div style="text-align:right">
+                            <div>R ${formatCurrency(t.amount)}</div>
+                            <div class="small muted">${d.toLocaleString()} • ${t.method || 'manual'}</div>
+                          </div>`;
+        listEl.appendChild(item);
+      });
+      details.appendChild(listEl);
+    }
+
+    // toggle handler: expand/collapse and lazy-load if not cached
+    row.addEventListener('click', async () => {
+      const expanded = row.getAttribute('aria-expanded') === 'true';
+      if (expanded) {
+        details.style.display = 'none';
+        row.setAttribute('aria-expanded','false');
+      } else {
+        // if no cache, fetch fresh txns for this member for the month
+        if (!memberTxnCache[uid]) {
+          await loadTxnsForMember(uid);
+        }
+        // rebuild details
+        const txns = memberTxnCache[uid] || [];
+        details.innerHTML = '';
+        if (txns.length === 0) {
+          details.innerHTML = `<div class="muted">No contributions recorded this month for this member.</div>`;
+        } else {
+          const listEl2 = document.createElement('div');
+          listEl2.style.display = 'flex';
+          listEl2.style.flexDirection = 'column';
+          listEl2.style.gap = '8px';
+          txns.forEach(t => {
+            const d = new Date((t.timestamp && t.timestamp.seconds) ? t.timestamp.seconds * 1000 : Date.now());
+            const item = document.createElement('div');
+            item.style.display = 'flex';
+            item.style.justifyContent = 'space-between';
+            item.style.alignItems = 'center';
+            item.style.padding = '8px';
+            item.style.borderRadius = '8px';
+            item.style.background = 'rgba(255,255,255,0.02)';
+            item.innerHTML = `<div style="font-weight:700">${t.memberName || (membersMap[uid]?.name) || uid}</div>
+                              <div style="text-align:right">
+                                <div>R ${formatCurrency(t.amount)}</div>
+                                <div class="small muted">${d.toLocaleString()} • ${t.method || 'manual'}</div>
+                              </div>`;
+            listEl2.appendChild(item);
+          });
+          details.appendChild(listEl2);
+        }
+
+        details.style.display = 'block';
+        row.setAttribute('aria-expanded','true');
+      }
+    });
+
+    wrap.appendChild(row);
+    wrap.appendChild(details);
+    list.appendChild(wrap);
+  });
+}
+
+// lazy fetch per-member txns for current month (used when user expands and cache is empty)
+async function loadTxnsForMember(uid){
+  // compute month range
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+  const startTs = Timestamp.fromDate(start);
+  const endTs = Timestamp.fromDate(end);
+
+  try {
+    const txnsRef = collection(db, 'groups', gid, 'transactions');
+    const q = query(txnsRef, where('uid', '==', uid), where('timestamp', '>=', startTs), where('timestamp', '<', endTs), orderBy('timestamp','desc'));
+    const snap = await getDocs(q);
+    const arr = [];
+    snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+    memberTxnCache[uid] = arr;
+  } catch (err) {
+    console.error('loadTxnsForMember', err);
+    memberTxnCache[uid] = [];
+  }
+}
+
+// Save monthly target (admin only) — re-using existing function but ensure serverTimestamp imported
+async function saveMonthlyTarget(){
+  if(!isAdmin){ alert('Only admins can change the monthly target'); return; }
+  const n = Number(document.getElementById('monthlyTargetInput').value || 0);
+  try {
+    await updateDoc(doc(db, 'groups', gid), { monthlyTarget: n, updatedAt: serverTimestamp() });
+    currentMonthlyTarget = n;
+    showToast('Monthly target updated','success');
+    initMonthlyContributions();
+  } catch(err){
+    console.error('saveMonthlyTarget', err);
+    showToast('Failed to save monthly target','error');
+  }
+}
+
+// small helpers used above (ensure present in the page)
+function formatCurrency(v){ return Number(v || 0).toLocaleString(undefined, {maximumFractionDigits:0}); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// ------------------------------
+// SEND REMINDERS (Client → Netlify Function)
+// ------------------------------
+window.sendMonthlyReminders = async function () {
+  if (!confirm("Send reminders to members who haven't paid this month?")) return;
+
+  const user = auth.currentUser;
+  if (!user) return alert("Not logged in");
+
+  const idToken = await user.getIdToken(true);
+
+  const res = await fetch('/.netlify/functions/send-reminders', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + idToken
+    },
+    body: JSON.stringify({ gid })
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) return alert(json.error || "Failed to send reminders");
+
+  alert("Reminders sent!");
+};
+
+  </script>
+</body>
+</html>

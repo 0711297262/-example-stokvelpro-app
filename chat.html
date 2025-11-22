@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Group Chat – Stokvel Pro</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #1a365d;
+      font-family: Inter, Arial;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .header {
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .msg {
+      margin-bottom: 12px;
+      max-width: 80%;
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .mine {
+      background: rgba(255,255,255,0.15);
+      margin-left: auto;
+    }
+
+    .theirs {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .sender {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-bottom: 3px;
+    }
+
+    #inputBar {
+      display: flex;
+      padding: 12px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    #msgInput {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+    }
+
+    #sendBtn {
+      padding: 12px 18px;
+      margin-left: 8px;
+      background: white;
+      color: #1a365d;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+    }
+  </style>
+<!-- Profile Drawer -->
+<div id="profileDrawer">
+  <div id="drawerContent">
+    <div id="drawerName"></div>
+    <div id="drawerPhone"></div>
+    <div id="drawerRole"></div>
+    <div id="drawerContribution"></div>
+    <button id="viewProfileBtn">View Full Profile</button>
+  </div>
+</div>
+
+<style>
+  #profileDrawer {
+    position: fixed;
+    bottom: -400px;
+    left: 0;
+    width: 100%;
+    height: 320px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(15px);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    transition: 0.4s ease;
+    padding: 20px;
+    color: white;
+  }
+
+  #drawerContent {
+    opacity: 0;
+    transition: 0.3s ease 0.2s;
+  }
+
+  #profileDrawer.active {
+    bottom: 0;
+  }
+
+  #profileDrawer.active #drawerContent {
+    opacity: 1;
+  }
+
+  #viewProfileBtn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: white;
+    color: #1a365d;
+    font-weight: bold;
+    border-radius: 10px;
+    border: none;
+  }
+</style>
+
+  <script type="module" src="chat.js"></script>
+</head>
+<body>
+  <div class="header" id="groupTitle">Group Chat</div>
+  <div id="messages"></div>
+
+  <div id="inputBar">
+    <input type="text" id="msgInput" placeholder="Type a message..." />
+    <button id="sendBtn">Send</button>
+  </div>
+</body>
+</html>

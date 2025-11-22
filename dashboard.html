@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StokvelPRO — Dashboard</title>
+
+  <style>
+    :root{
+      --bg:#0b1630;
+      --nav:#0f2a4a;
+      --card:#0f1b33a8;
+      --glass: rgba(255,255,255,0.04);
+      --primary:#1a365d;
+      --accent:#2b6cb0;
+      --muted:rgba(255,255,255,0.75);
+      --radius:16px;
+    }
+
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color: #eaf4ff}
+    body{
+      background: linear-gradient(180deg, rgba(26,54,93,0.95), rgba(10,18,36,0.98));
+      background-image: url("/mnt/data/final image copy.png");
+      background-size: cover;
+      background-position: center;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    .app{max-width:1100px;margin:18px auto;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+    header.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:64px;height:64px;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(2,6,23,0.45);border:1px solid rgba(255,255,255,0.06)}
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .brand h1{margin:0;font-size:20px;letter-spacing:0.6px}
+    .brand p{margin:0;font-size:12px;color:var(--muted)}
+
+    .header-actions{display:flex;align-items:center;gap:10px}
+    .btn{padding:10px 12px;border-radius:12px;border:0;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--primary));color:white;box-shadow:0 12px 36px rgba(13,32,63,0.45)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border-radius:var(--radius);padding:16px;box-shadow:0 10px 30px rgba(2,6,23,0.45);border:1px solid rgba(255,255,255,0.03)}
+    .dashboard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+    .stat{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));display:flex;flex-direction:column;gap:8px}
+    .stat .label{font-size:13px;color:var(--muted)}
+    .stat .value{font-size:20px;font-weight:800}
+
+    .group-list{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+    .group-item{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)}
+    .group-meta{display:flex;gap:12px;align-items:center}
+    .group-avatar{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:18px}
+
+    .right-col{display:flex;flex-direction:column;gap:12px}
+    .members-list{display:flex;flex-direction:column;gap:8px}
+    .member-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(255,255,255,0.02)}
+
+    footer.mobile-nav{display:none}
+
+    @media (max-width:980px){
+      .app{grid-template-columns:1fr; padding:12px}
+      footer.mobile-nav{display:flex;position:fixed;inset:auto 16px 16px 16px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border-radius:16px;padding:8px 12px;box-shadow:0 12px 40px rgba(2,6,23,0.6);justify-content:space-between;gap:10px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app" role="application" aria-label="StokvelPRO Dashboard">
+
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" title="StokvelPRO">
+          <!-- local logo image you uploaded -->
+          <img src="/mnt/data/final image copy.png" alt="StokvelPRO logo" />
+        </div>
+        <div>
+          <h1>StokvelPRO</h1>
+          <p>Manage your savings • Groups • Payments</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-ghost" title="Notifications" id="btnNotif"><i aria-hidden>🔔</i></button>
+        <button class="btn btn-ghost" title="Profile" id="btnProfile"><i aria-hidden>👤</i></button>
+        <button class="btn btn-primary" id="openCreateBtn">Create Stokvel</button>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+      <section class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;color:var(--muted)">Welcome back</div>
+            <div style="font-weight:800;font-size:20px" id="welcomeName">—</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:13px;color:var(--muted)">Total Balance</div>
+            <div style="font-weight:800;font-size:20px">R <span id="totalBalance">0</span></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="stat panel">
+            <div class="label">Active Groups</div>
+            <div class="value" id="activeGroups">0</div>
+            <div class="label" style="font-size:12px;color:var(--muted)">Tap a group to open details</div>
+          </div>
+
+          <div class="stat panel">
+            <div class="label">Upcoming Meeting</div>
+            <div class="value" id="nextMeeting">—</div>
+            <div class="label" style="font-size:12px;color:var(--muted)">Next scheduled meeting</div>
+          </div>
+
+          <div class="stat panel">
+            <div class="label">Members</div>
+            <div class="value" id="membersCount">0</div>
+            <div class="label" style="font-size:12px;color:var(--muted)">Total members across groups</div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <h3 style="margin:0">My Groups</h3>
+            <div style="font-size:13px;color:var(--muted)" id="groupsCountText">Loading…</div>
+          </div>
+
+          <div class="group-list" id="groupsList">
+            <!-- groups injected here -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT COLUMN -->
+    <aside class="right-col">
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;color:var(--muted)">Subscription</div>
+            <div style="font-weight:800">Stokvel PRO — Monthly</div>
+            <div style="font-size:12px;color:var(--muted)">R79 / month • Cancel anytime</div>
+          </div>
+          <div><button class="btn btn-primary" onclick="openSubscription()">Manage</button></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4 style="margin-top:0">Members</h4>
+        <div class="members-list" id="membersList">
+          <!-- small list -->
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4 style="margin-top:0">Recent Activity</h4>
+        <div id="recentActivity">
+          <!-- activity -->
+          <div style="opacity:0.8">No recent activity</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- bottom nav (mobile) -->
+  <footer class="mobile-nav" aria-hidden="true">
+    <div>🏠</div>
+    <div>👥</div>
+    <div>💬</div>
+    <div>⚙️</div>
+  </footer>
+
+  <!-- CREATE GROUP MODAL -->
+  <div id="createGroupModal" class="modal" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;z-index:3000">
+    <div class="modal-bg" onclick="closeCreateGroup()" style="position:absolute;inset:0;background:rgba(2,6,23,0.6)"></div>
+    <div class="modal-box" style="width:90%;max-width:420px;background:linear-gradient(180deg, #071229, #0b2540);color:white;border-radius:14px;padding:20px;z-index:3001">
+      <h2 style="margin:0 0 8px 0">Create Stokvel</h2>
+      <p style="margin:0 0 12px 0;color:var(--muted)">Create a group and become the admin.</p>
+
+      <input id="groupNameInput" placeholder="Group name" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:white;margin-bottom:10px" />
+
+      <div style="display:flex;gap:8px">
+        <button class="btn-primary" id="createGroupBtn">Create</button>
+        <button class="btn-ghost" onclick="closeCreateGroup()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // FIREBASE (modular)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+    import {
+      getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAUIOcaIXcVRPBCG_95-TttwYD32yoJSG8",
+      authDomain: "stokvelpro.firebaseapp.com",
+      projectId: "stokvelpro",
+      storageBucket: "stokvelpro.firebasestorage.app",
+      messagingSenderId: "655524343942",
+      appId: "1:655524343942:web:03d5ca1374a794e3ee6107",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // UI refs
+    const groupsListEl = document.getElementById('groupsList');
+    const membersListEl = document.getElementById('membersList');
+    const activeGroupsEl = document.getElementById('activeGroups');
+    const membersCountEl = document.getElementById('membersCount');
+    const totalBalanceEl = document.getElementById('totalBalance');
+    const nextMeetingEl = document.getElementById('nextMeeting');
+    const welcomeNameEl = document.getElementById('welcomeName');
+    const groupsCountText = document.getElementById('groupsCountText');
+
+    // Modal buttons
+    document.getElementById('openCreateBtn').addEventListener('click', ()=> {
+      document.getElementById('createGroupModal').style.display = 'flex';
+    });
+    document.getElementById('createGroupBtn').addEventListener('click', createGroup);
+
+    function closeCreateGroup(){ document.getElementById('createGroupModal').style.display = 'none'; }
+
+    function generateGroupCode(){ return Math.random().toString(36).substring(2,8).toUpperCase(); }
+
+    // AUTH + initial load
+    onAuthStateChanged(auth, async (user) => {
+      if(!user) return window.location.href = 'index.html';
+      welcomeNameEl.textContent = user.displayName || user.phoneNumber || 'Member';
+      loadUserGroups(user.uid);
+    });
+
+    // Load groups where this user is a member (we query by a 'members' array that contains uid)
+    async function loadUserGroups(uid){
+      groupsListEl.innerHTML = 'Loading…';
+      membersListEl.innerHTML = '';
+      try{
+        // Query groups collection where members array contains uid
+        const q = query(collection(db, 'groups'), where('membersUIDs','array-contains', uid));
+        const snaps = await getDocs(q);
+
+        groupsListEl.innerHTML = '';
+        let totalGroups = 0;
+        let totalMembers = 0;
+        let balanceSum = 0;
+        let nextMeet = null;
+
+        if(snaps.empty){
+          groupsListEl.innerHTML = '<div style="opacity:0.8">You are not a member of any groups yet.</div>';
+          groupsCountText.textContent = '0 groups';
+          activeGroupsEl.textContent = '0';
+          membersCountEl.textContent = '0';
+          return;
+        }
+
+        snaps.forEach(doc => {
+          const g = doc.data();
+          totalGroups++;
+          totalMembers += (g.membersCount || (g.members ? g.members.length : 0));
+          balanceSum += (g.groupBalance || 0);
+
+          if(g.nextPayoutDate && (!nextMeet || new Date(g.nextPayoutDate.seconds*1000) < new Date(nextMeet.seconds*1000))){
+            nextMeet = g.nextPayoutDate;
+          }
+
+          const el = document.createElement('div');
+          el.className = 'group-item';
+          el.innerHTML = `
+            <div class="group-meta">
+              <div class="group-avatar">${(g.groupName||'G')[0]}</div>
+              <div>
+                <div style="font-weight:800">${g.groupName}</div>
+                <div style="font-size:13px;color:var(--muted)">${(g.membersCount || (g.members ? g.members.length : 0))} members • R${g.groupBalance||0}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost" onclick="openGroup('${doc.id}')">Open</button>
+            </div>
+          `;
+          groupsListEl.appendChild(el);
+        });
+
+        // update stats
+        activeGroupsEl.textContent = String(totalGroups);
+        membersCountEl.textContent = String(totalMembers);
+        totalBalanceEl.textContent = String(balanceSum.toLocaleString());
+        groupsCountText.textContent = `${totalGroups} groups`;
+
+        if(nextMeet) nextMeetingEl.textContent = new Date(nextMeet.seconds*1000).toLocaleDateString();
+        else nextMeetingEl.textContent = '—';
+
+      }catch(err){
+        console.error('loadUserGroups', err);
+        groupsListEl.innerHTML = '<div style="color:#fca5a5">Failed to load groups</div>';
+      }
+    }
+
+    // Create group: writes to groups collection and sets additional helper array membersUIDs for fast queries
+    async function createGroup(){
+      const user = auth.currentUser;
+      if(!user) return alert('Not logged in');
+
+      const name = document.getElementById('groupNameInput').value.trim();
+      if(!name) return alert('Enter group name');
+
+      const code = generateGroupCode();
+
+      try{
+        await addDoc(collection(db, 'groups'), {
+          groupName: name,
+          groupCode: code,
+          createdBy: user.uid,
+          createdAt: serverTimestamp(),
+          members: [
+            { uid: user.uid, role: 'admin', joinedAt: serverTimestamp() }
+          ],
+          membersUIDs: [user.uid],      // helper field for fast querying (array-contains)
+          membersCount: 1,
+          groupBalance: 0
+        });
+
+        closeCreateGroup();
+        document.getElementById('groupNameInput').value = '';
+        alert('Group created — code: ' + code);
+        // refresh
+        loadUserGroups(user.uid);
+      }catch(err){
+        console.error('createGroup', err);
+        alert('Failed to create group');
+      }
+    }
+
+    // Placeholder: open group detail (you will implement group_overview)
+    window.openGroup = function(groupId){
+      // navigate to group overview, passing gid
+      window.location.href = `group_overview.html?gid=${groupId}`;
+    }
+
+    function openSubscription(){ alert('Subscription settings — coming soon'); }
+
+  </script>
+</body>
+</html>

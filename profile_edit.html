@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Edit Profile – Stokvel Pro</title>
+
+<style>
+  body {
+    margin: 0;
+    background: #1a365d;
+    font-family: Inter, Arial;
+    color: white;
+  }
+
+  .container {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  h2 {
+    margin-top: 0;
+  }
+
+  #profileImgPreview {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: block;
+    margin: 0 auto 20px auto;
+    object-fit: cover;
+    border: 3px solid rgba(255,255,255,0.3);
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    font-size: 15px;
+    border-radius: 12px;
+    border: none;
+  }
+
+  .uploadBtn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 18px;
+    background: white;
+    color: #1a365d;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+  }
+
+</style>
+
+<script type="module" src="profile_edit.js"></script>
+
+</head>
+<body>
+
+<div class="container">
+
+  <h2>Edit Profile</h2>
+
+  <img id="profileImgPreview" src="" />
+
+  <label class="uploadBtn">
+    Change Profile Photo
+    <input type="file" id="profileImgInput" accept="image/*" style="display:none"/>
+  </label>
+
+  <input type="text" id="nameInput" placeholder="Your Name" />
+
+  <button onclick="saveProfile()">Save Changes</button>
+  <button onclick="goBack()">Back</button>
+  <div id="adminControls" style="margin-top:30px; display:none">
+
+  <h3 style="color:white; margin-bottom:6px">Admin Controls</h3>
+
+  <button onclick="promoteToAdmin()"
+    style="width:100%; margin-top:10px; padding:14px; background:#4ade80; border:0; border-radius:12px; font-weight:700">
+    Promote to Admin
+  </button>
+
+  <button onclick="demoteToMember()"
+    style="width:100%; margin-top:10px; padding:14px; background:#fbbf24; border:0; border-radius:12px; font-weight:700">
+    Demote to Regular Member
+  </button>
+
+  <button onclick="setRole('chair')"
+    style="width:100%; margin-top:10px; padding:14px; background:#60a5fa; border:0; border-radius:12px; font-weight:700">
+    Set Role: Chairperson
+  </button>
+
+  <button onclick="setRole('treasurer')"
+    style="width:100%; margin-top:10px; padding:14px; background:#818cf8; border:0; border-radius:12px; font-weight:700">
+    Set Role: Treasurer
+  </button>
+
+  <button onclick="removeFromGroup()"
+    style="width:100%; margin-top:18px; padding:14px; background:#ef4444; border:0; border-radius:12px; font-weight:700; color:white">
+    Remove From Group
+  </button>
+
+</div>
+
+
+</div>
+
+</body>
+</html>

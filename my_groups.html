@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>My Groups — StokvelPRO</title>
+
+  <style>
+    :root{
+      --bg: #0b1630;
+      --card: rgba(255,255,255,0.03);
+      --glass-border: rgba(255,255,255,0.08);
+      --muted: rgba(255,255,255,0.7);
+      --primary:#1a365d;
+      --accent:#2b6cb0;
+      --radius:16px;
+    }
+    html,body{
+      margin:0;height:100%;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+      background:linear-gradient(180deg,rgba(10,20,36,0.92),rgba(6,12,24,0.95)), url("final image copy.png");
+      background-size:cover;
+      background-position:center;
+      color:white;
+      -webkit-font-smoothing:antialiased;
+    }
+    header{
+      padding:18px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      background:rgba(0,0,0,0.3);
+      backdrop-filter:blur(8px);
+      border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+    .logo{
+      width:54px;height:54px;border-radius:12px;overflow:hidden;
+      border:1px solid rgba(255,255,255,0.08);
+      box-shadow:0 8px 30px rgba(0,0,0,0.4);
+    }
+    .logo img{width:100%;height:100%;object-fit:cover}
+    h1{margin:0;font-size:22px}
+    .muted{color:var(--muted);font-size:14px}
+
+    .wrap{
+      max-width:1000px;
+      margin:0 auto;
+      padding:20px;
+    }
+
+    .group-card{
+      background:var(--card);
+      border:1px solid var(--glass-border);
+      backdrop-filter:blur(10px);
+      padding:16px;
+      border-radius:var(--radius);
+      margin-bottom:14px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .group-info{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .avatar{
+      width:58px;height:58px;border-radius:14px;
+      background:linear-gradient(135deg,var(--accent),var(--primary));
+      display:flex;align-items:center;justify-content:center;
+      font-size:20px;font-weight:800;color:white;
+    }
+
+    .btn{
+      padding:10px 14px;border-radius:12px;border:0;
+      cursor:pointer;font-weight:700;font-size:14px;
+    }
+    .btn-primary{
+      background:linear-gradient(90deg,var(--accent),var(--primary));
+      color:white;
+      box-shadow:0 8px 20px rgba(0,0,0,0.4);
+    }
+    .btn-ghost{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.12);
+      color:var(--muted);
+    }
+
+    .actions{
+      display:flex;gap:8px;
+    }
+
+    .top-actions{
+      display:flex;
+      gap:12px;
+      margin-bottom:20px;
+    }
+
+    @media(max-width:680px){
+      .group-card{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:12px;
+      }
+      .actions{
+        width:100%;
+      }
+      .actions button{
+        flex:1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo"><img src="final image copy.png"/></div>
+    <div>
+      <h1>My Groups</h1>
+      <div class="muted">Your stokvels</div>
+    </div>
+    <button onclick="goDashboard()" class="btn btn-ghost" style="margin-left:auto">Back</button>
+  </header>
+
+  <div class="wrap">
+
+    <!-- CREATE / JOIN SHORTCUTS -->
+    <div class="top-actions">
+      <button class="btn btn-primary" onclick="goCreate()">Create Group</button>
+      <button class="btn btn-ghost" onclick="goJoin()">Join Group</button>
+    </div>
+
+    <div id="groupsList">Loading groups…</div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      getDocs,
+      doc,
+      updateDoc,
+      arrayRemove,
+      increment
+    } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAUIOcaIXcVRPBCG_95-TttwYD32yoJSG8",
+      authDomain: "stokvelpro.firebaseapp.com",
+      projectId: "stokvelpro",
+      storageBucket: "stokvelpro.firebasestorage.app",
+      messagingSenderId: "655524343942",
+      appId: "1:655524343942:web:03d5ca1374a794e3ee6107",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const listEl = document.getElementById("groupsList");
+
+    onAuthStateChanged(auth, async (user)=>{
+      if(!user) return window.location="index.html";
+      loadGroups(user.uid);
+    });
+
+    async function loadGroups(uid){
+      listEl.textContent = "Loading…";
+      try{
+        const q = query(collection(db,"groups"), where("membersUIDs","array-contains", uid));
+        const snap = await getDocs(q);
+
+        if(snap.empty){
+          listEl.innerHTML = `<div class="muted">You are not a member of any groups yet.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = "";
+
+        snap.forEach(docSnap=>{
+          const g = docSnap.data();
+          const gid = docSnap.id;
+
+          const card = document.createElement("div");
+          card.className = "group-card";
+
+          const letter = g.groupName ? g.groupName[0].toUpperCase() : "G";
+          const members = g.membersCount ?? 0;
+          const bal = g.groupBalance ?? 0;
+
+          card.innerHTML = `
+            <div class="group-info">
+              <div class="avatar">${letter}</div>
+              <div>
+                <div style="font-weight:800;font-size:18px">${g.groupName}</div>
+                <div class="muted">${members} members • R${bal}</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openGroup('${gid}')">Open</button>
+              <button class="btn btn-ghost" onclick="leaveGroup('${gid}')">Leave</button>
+            </div>
+          `;
+
+          listEl.appendChild(card);
+        });
+
+      }catch(err){
+        console.error(err);
+        listEl.innerHTML = `<div style='color:#f88'>Failed to load groups</div>`;
+      }
+    }
+
+    // Navigation
+    function goDashboard(){ window.location="dashboard.html"; }
+    function goCreate(){ window.location="create_stokvel.html"; }
+    function goJoin(){ window.location="join_stokvel.html"; }
+
+    // Open group
+    window.openGroup = function(gid){
+      window.location = `group_overview.html?gid=${gid}`;
+    };
+
+    // Leave group
+    window.leaveGroup = async function(gid){
+      if(!confirm("Are you sure you want to leave this group?")) return;
+
+      const user = auth.currentUser;
+      if(!user) return;
+
+      try{
+        // remove from group.membersUIDs
+        const ref = doc(db,"groups",gid);
+        await updateDoc(ref,{
+          membersUIDs: arrayRemove(user.uid),
+          membersCount: increment(-1)
+        });
+
+        alert("You left the group.");
+        loadGroups(user.uid);
+
+      }catch(err){
+        console.error(err);
+        alert("Failed to leave group.");
+      }
+    };
+  </script>
+</body>
+</html>

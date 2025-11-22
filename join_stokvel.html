@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Join Stokvel — StokvelPRO</title>
+  <style>
+    /* minimal styles (same as before) */
+    body{font-family:Inter,system-ui;margin:0;padding:24px;background:#f4f8fb}
+    .card{max-width:520px;margin:40px auto;padding:18px;background:white;border-radius:12px;box-shadow:0 6px 20px rgba(12,20,40,0.06)}
+    input{width:100%;padding:12px;border-radius:10px;border:1px solid #e6eef8;margin-top:8px}
+    .row{display:flex;gap:8px;margin-top:14px}
+    .btn{flex:1;padding:12px;border-radius:10px;border:0;font-weight:800;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,#2b6cb0,#1a365d);color:white}
+    .btn-ghost{background:transparent;border:1px solid rgba(10,20,30,0.06)}
+    .note{font-size:13px;color:#6b7280;margin-top:12px}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h2>Join a Stokvel</h2>
+    <div style="margin-top:6px;color:#6b7280">Enter the group code</div>
+
+    <label style="display:block;margin-top:12px">Group code</label>
+    <input id="groupCode" type="text" maxlength="12" placeholder="E.g. A7B3C9"/>
+
+    <div class="row">
+      <button id="joinBtn" class="btn btn-primary">Join Stokvel</button>
+      <button onclick="window.location='dashboard.html'" class="btn btn-ghost">Back</button>
+    </div>
+
+    <div class="note">If the code is valid you'll join immediately and be redirected to the group page.</div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAUIOcaIXcVRPBCG_95-TttwYD32yoJSG8",
+      authDomain: "stokvelpro.firebaseapp.com",
+      projectId: "stokvelpro",
+      storageBucket: "stokvelpro.firebasestorage.app",
+      messagingSenderId: "655524343942",
+      appId: "1:655524343942:web:03d5ca1374a794e3ee6107",
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // UI
+    const groupInput = document.getElementById('groupCode');
+    const joinBtn = document.getElementById('joinBtn');
+    let currentUser = null;
+
+    onAuthStateChanged(auth, (u) => {
+      if (!u) {
+        // Not logged in
+        window.location.href = 'index.html';
+        return;
+      }
+      currentUser = u;
+    });
+
+    function normalizeCode(s){ return (s||'').replace(/\s+/g,'').toUpperCase(); }
+    function showToast(msg, type='info'){ alert(msg); } // quick fallback toast
+
+    joinBtn.addEventListener('click', async () => {
+      const code = normalizeCode(groupInput.value);
+      if (!code) { showToast('Enter the group code'); return; }
+      if (!currentUser) { showToast('You must be logged in'); return; }
+
+      joinBtn.disabled = true;
+      joinBtn.textContent = 'Joining…';
+
+      try {
+        // get ID token to authenticate with server
+        const idToken = await currentUser.getIdToken(/* forceRefresh */ true);
+
+        const res = await fetch('/.netlify/functions/join-group', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + idToken
+          },
+          body: JSON.stringify({
+            groupCode: code,
+            name: currentUser.displayName || null,
+            phone: currentUser.phoneNumber || null
+          })
+        });
+
+        const json = await res.json();
+        if (!res.ok) {
+          showToast(json.error || 'Failed to join group', 'error');
+          joinBtn.disabled = false;
+          joinBtn.textContent = 'Join Stokvel';
+          return;
+        }
+
+        // success
+        if (json.result && json.result.alreadyMember) {
+          showToast('You are already a member, opening group…', 'info');
+        } else {
+          showToast('Joined — opening group', 'success');
+        }
+        // navigate to group overview
+        const gid = (json.result && json.result.gid) || (json.gid);
+        setTimeout(()=> window.location.href = `group_overview.html?gid=${gid}`, 700);
+
+      } catch (err) {
+        console.error('join client error', err);
+        showToast('Unexpected error, check console', 'error');
+        joinBtn.disabled = false;
+        joinBtn.textContent = 'Join Stokvel';
+      }
+    });
+  </script>
+</body>
+</html>
